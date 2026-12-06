@@ -12,13 +12,6 @@ Before any Next.js work, find and read the relevant doc in `node_modules/next/di
 
 This project is a URL shortener with URL click counter feature.
 
-### Used libraries & frameworks
-
-1. [Next.js](https://github.com/vercel/next.js)
-2. [shadcn](https://github.com/shadcn-ui/ui)
-3. [Drizzle ORM](https://orm.drizzle.team/)
-4. [ky](https://github.com/sindresorhus/ky)
-
 ## RULES
 
 - **YOU SHOULDN'T DELETE A FILE WITHOUT USER'S EXPLICIT PERMISSION!**
