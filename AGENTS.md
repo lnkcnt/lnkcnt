@@ -14,20 +14,20 @@ This project is a URL shortener with URL click counter feature.
 
 ## RULES
 
-- **YOU SHOULDN'T DELETE A FILE WITHOUT USER'S EXPLICIT PERMISSION!**
+- You shouldn't delete a file without user's explicit permission.
+- You shouldn't use git's force push and hard reset feature.
 - After each code change, run `pnpm lint`.
-- **YOU SHOULDN'T USE GIT'S FORCE PUSH AND HARD RESET FEATURE!**
 
 ## Skills
 
 This project includes project skills in `.claude/skills/` (linked to `.agents/skills/`). Load the matching skill before doing that kind of work.
 
-| Skill | Load when |
-| --- | --- |
-| `lnkcnt-typescript` | Writing or editing TypeScript code |
-| `lnkcnt-database` | Database schema, queries, PostgreSQL setup |
-| `lnkcnt-http` | Writing HTTP requests |
-| `lnkcnt-ui` | Building UI components or styling |
-| `lnkcnt-testing` | Writing or running tests |
+| Skill                 | Load when                                               |
+| --------------------- | ------------------------------------------------------- |
+| `lnkcnt-typescript`   | Writing or editing TypeScript code                      |
+| `lnkcnt-database`     | Database schema, queries, PostgreSQL setup              |
+| `lnkcnt-http`         | Writing HTTP requests                                   |
+| `lnkcnt-ui`           | Building UI components or styling                       |
+| `lnkcnt-testing`      | Writing or running tests                                |
 | `lnkcnt-dev-commands` | Running, formatting, linting, or setting up the project |
-| `lnkcnt-git` | Git work, creating branches, starting a feature |
+| `lnkcnt-git`          | Git work, creating branches, starting a feature         |
