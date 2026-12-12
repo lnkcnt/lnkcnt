@@ -125,29 +125,19 @@ export async function POST(
     const generatedId = nanoid();
     const managePage = nanoid(32);
 
-    const [linksResult, managePageResult] = await Promise.allSettled([
-        db.insert(links).values({
-            id: generatedId,
-            redirectUrl: validatedFields.data.url,
-        }),
-        db.insert(urlManagePage).values({ id: generatedId, managePage }),
-    ]);
-
-    if (
-        linksResult.status === "fulfilled" &&
-        managePageResult.status === "fulfilled"
-    ) {
-        valkey.set(`cache:url:${generatedId}`, validatedFields.data.url);
-        return NextResponse.json(
-            {
-                message: "URL generated successfully.",
-                success: true,
-                generatedId,
+    try {
+        await db.transaction(async (tx) => {
+            await tx.insert(links).values({
+                id: generatedId,
+                redirectUrl: validatedFields.data.url,
+            });
+            await tx.insert(urlManagePage).values({
+                id: generatedId,
                 managePage,
-            },
-            { status: 201 },
-        );
-    } else {
+            });
+        });
+    } catch (error) {
+        console.error("Failed to insert shortened URL", error);
         return NextResponse.json(
             {
                 message: "Internal Server Error",
@@ -156,4 +146,15 @@ export async function POST(
             { status: 500 },
         );
     }
+
+    valkey.set(`cache:url:${generatedId}`, validatedFields.data.url);
+    return NextResponse.json(
+        {
+            message: "URL generated successfully.",
+            success: true,
+            generatedId,
+            managePage,
+        },
+        { status: 201 },
+    );
 }
