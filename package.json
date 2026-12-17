@@ -4,6 +4,20 @@
     "private": true,
     "type": "module",
     "license": "MIT",
+    "author": {
+        "name": "pji2918",
+        "email": "son77391@gmail.com",
+        "url": "https://github.com/pji2918"
+    },
+    "homepage": "https://github.com/lnkcnt/lnkcnt",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/lnkcnt/lnkcnt.git"
+    },
+    "bugs": {
+        "url": "https://github.com/lnkcnt/lnkcnt/issues"
+    },
+    "readme": "https://github.com/lnkcnt/lnkcnt/blob/main/README.md",
     "scripts": {
         "dev": "next dev",
         "build": "next build",
@@ -73,10 +87,22 @@
         "unrs-resolver"
     ],
     "browserslist": "> 1%",
+    "engines": {
+        "runtime": {
+            "name": "node",
+            "version": "^26",
+            "onFail": "warn"
+        }
+    },
     "devEngines": {
         "runtime": {
             "name": "node",
-            "version": "26.15.0",
+            "version": "^26.15.0",
+            "onFail": "download"
+        },
+        "packageManager": {
+            "name": "pnpm",
+            "version": ">=12.29.0",
             "onFail": "download"
         }
     }

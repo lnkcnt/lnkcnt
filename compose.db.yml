@@ -26,4 +26,4 @@ services:
       - ./valkey/:/usr/local/etc/valkey/
     networks:
       - db
-    command: [ "valkey-server", "/usr/local/etc/valkey/valkey.conf" ]
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
