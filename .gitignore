@@ -53,3 +53,6 @@ node_modules/
 
 # SQLite database file
 /db.db
+
+# AI agent related files
+.claude/worktrees/
