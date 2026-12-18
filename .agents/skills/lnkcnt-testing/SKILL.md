@@ -1,6 +1,8 @@
 ---
 name: lnkcnt-testing
 description: Testing commands for the lnkcnt project. Use when writing, running, or debugging unit/e2e tests.
+metadata:
+  internal: true
 ---
 
 # lnkcnt testing

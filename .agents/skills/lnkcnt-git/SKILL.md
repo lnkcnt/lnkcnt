@@ -1,6 +1,8 @@
 ---
 name: lnkcnt-git
 description: Git workflow rules for the lnkcnt project. Use when creating branches, starting a feature implementation, committing, pushing, rebasing, resetting, or any other git operation.
+metadata:
+  internal: true
 ---
 
 # lnkcnt git rules

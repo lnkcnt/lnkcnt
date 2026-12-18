@@ -1,6 +1,8 @@
 ---
 name: lnkcnt-database
 description: Database rules for the lnkcnt project (Drizzle ORM on PostgreSQL). Use when changing schema, writing queries, running migrations, or starting the database server.
+metadata:
+  internal: true
 ---
 
 # lnkcnt database rules

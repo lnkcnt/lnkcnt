@@ -1,6 +1,8 @@
 ---
 name: lnkcnt-dev-commands
 description: Package manager and run/format/lint commands for the lnkcnt project. Use when installing dependencies, starting the dev server, formatting or linting code, or setting up the local environment.
+metadata:
+  internal: true
 ---
 
 # lnkcnt dev commands
