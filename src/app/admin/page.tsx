@@ -16,6 +16,7 @@ import { AdminPageClient } from "./admin-page";
 import { db } from "@/src/db";
 import { links, urlBlacklist, urlManagePage, urlReport } from "@/src/db/schema";
 import { desc, eq } from "drizzle-orm";
+import { invalidateCache } from "@/src/lib/valkey";
 
 interface ReportItem {
     reportId: number;
@@ -79,7 +80,7 @@ async function getReports(): Promise<ReportItem[]> {
         const reports = await db
             .select({
                 reportId: urlReport.reportId,
-                id: urlReport.id,
+                id: links.id,
                 reason: urlReport.reason,
                 message: urlReport.message,
                 createdAt: urlReport.createdAt,
@@ -156,13 +157,31 @@ async function getBlacklistEntries(): Promise<BlacklistItem[]> {
     }
 }
 
+/**
+ * Ensure the current request has an authenticated admin session.
+ * @throws Error when no session exists.
+ */
+async function requireSession(): Promise<void> {
+    /** Current Better Auth session for this request. */
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
+
+    if (!session) {
+        throw new Error("Unauthorized");
+    }
+}
+
 async function deleteReport(reportId: number): Promise<void> {
     "use server";
 
+    await requireSession();
+
     try {
         await db.delete(urlReport).where(eq(urlReport.reportId, reportId));
-    } catch {
-        console.log("Failed to delete report.");
+    } catch (error) {
+        console.error("Failed to delete report:", error);
+        throw new Error("Failed to delete report", { cause: error });
     }
 }
 
@@ -176,6 +195,8 @@ async function blockURL(
     note?: string | null,
 ): Promise<BlacklistItem> {
     "use server";
+
+    await requireSession();
 
     const trimmedPattern = pattern.trim().toLowerCase();
     const trimmedNote = (note ?? "").trim();
@@ -196,6 +217,7 @@ async function blockURL(
         await db
             .insert(urlBlacklist)
             .values({ pattern: trimmedPattern, note: trimmedNote || null });
+        await invalidateCache("cache:blacklist");
 
         const entry = (
             await db
@@ -227,6 +249,8 @@ async function blockURL(
 async function removeBlockedURL(blacklistId: number): Promise<void> {
     "use server";
 
+    await requireSession();
+
     if (!Number.isInteger(blacklistId) || blacklistId <= 0) {
         throw new Error("Invalid blacklist entry ID");
     }
@@ -235,6 +259,7 @@ async function removeBlockedURL(blacklistId: number): Promise<void> {
         await db
             .delete(urlBlacklist)
             .where(eq(urlBlacklist.blacklistId, blacklistId));
+        await invalidateCache("cache:blacklist");
     } catch (error) {
         console.error("Failed to remove pattern from blocklist:", error);
         throw new Error("Failed to remove pattern from blocklist", {
@@ -250,12 +275,15 @@ async function removeBlockedURL(blacklistId: number): Promise<void> {
 async function deleteLink(linkId: string): Promise<void> {
     "use server";
 
+    await requireSession();
+
     if (!linkId || linkId.trim().length === 0) {
         throw new Error("Link ID is required");
     }
 
     try {
         await db.delete(links).where(eq(links.id, linkId.trim()));
+        await invalidateCache(`cache:url:${linkId.trim()}`);
     } catch (error) {
         console.error("Failed to delete link:", error);
         throw new Error("Failed to delete link", { cause: error });

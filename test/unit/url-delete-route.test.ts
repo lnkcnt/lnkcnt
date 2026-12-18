@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+vi.mock("@/src/lib/valkey", () => ({
+    invalidateCache: vi.fn(async () => undefined),
+}));
+
 const deleteState = vi.hoisted(() => ({
     managePageRows: [] as Array<{ id: string; managePage: string }>,
     deleteWhereCallCount: 0,

@@ -16,3 +16,16 @@ const clientPromise = GlideClient.createClient({
 export function getValkey() {
     return clientPromise;
 }
+
+/**
+ * Remove a cached value from Valkey. Errors are logged, not thrown.
+ * @param key Cache key to delete.
+ */
+export async function invalidateCache(key: string): Promise<void> {
+    try {
+        const valkey = await getValkey();
+        await valkey.del([key]);
+    } catch (error) {
+        console.error("Failed to invalidate cache:", error);
+    }
+}

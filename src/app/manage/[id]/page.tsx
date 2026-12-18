@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { redirect, useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
@@ -79,10 +79,12 @@ const chartConfig = {
 export default function ManageLink() {
     const params = useParams();
     const managePage = params.id as string;
+    const router = useRouter();
 
     const [linkData, setLinkData] = useState<LinkData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -95,12 +97,18 @@ export default function ManageLink() {
     const handleDelete = async () => {
         if (!managePage || deleting) return;
         setDeleting(true);
+        setDeleteError(null);
         try {
-            await DeleteURL(managePage);
-            // window.location.href = "/";
-            redirect("/");
+            const deleted = await DeleteURL(managePage);
+            if (!deleted) {
+                setDeleteError("삭제 중 오류 발생");
+                return;
+            }
+            router.push("/");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "삭제 중 오류 발생");
+            setDeleteError(
+                err instanceof Error ? err.message : "삭제 중 오류 발생",
+            );
         } finally {
             setDeleting(false);
             setDeleteDialogOpen(false);
@@ -115,7 +123,6 @@ export default function ManageLink() {
 
         const fetchLinkData = async () => {
             try {
-                setLoading(true);
                 const response = await ky
                     .get(`/api/url/manage?id=${managePage}`)
                     .json<LinkData>();
@@ -154,9 +161,9 @@ export default function ManageLink() {
                 oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
                 const searchParams = new URLSearchParams({
-                    id: linkData.id,
+                    id: managePage,
                     startYear: String(oneWeekAgo.getFullYear()),
-                    startMonth: String(oneWeekAgo.getMonth()),
+                    startMonth: String(oneWeekAgo.getMonth() + 1),
                 });
 
                 const response = await ky
@@ -172,7 +179,7 @@ export default function ManageLink() {
         };
 
         fetchChartData();
-    }, [linkData?.id]);
+    }, [linkData?.id, managePage]);
 
     /**
      * Copy shortened URL to clipboard
@@ -196,7 +203,7 @@ export default function ManageLink() {
         );
     }
 
-    if (error || !linkData) {
+    if (!linkData) {
         return (
             <>
                 <div className="flex min-h-screen items-center justify-center bg-gray-50">
@@ -227,6 +234,14 @@ export default function ManageLink() {
                         <CardTitle>Manage Your Link</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-6">
+                        {(error || deleteError) && (
+                            <Alert variant="destructive">
+                                <AlertDescription>
+                                    {error ?? deleteError}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+
                         {/* Shortened URL */}
                         <div className="space-y-2">
                             <label className="block text-sm font-semibold">

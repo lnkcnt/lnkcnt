@@ -42,7 +42,7 @@ const formValidator = z.object({
 export async function POST(
     request: NextRequest,
 ): Promise<NextResponse<ReportResponse>> {
-    if (await isRateLimited()) {
+    if (await isRateLimited("write")) {
         return tooManyRequestsResponse();
     }
     try {

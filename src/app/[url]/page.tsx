@@ -1,4 +1,3 @@
-"use server";
 import { notFound, redirect } from "next/navigation";
 import RedirectionWarning from "./RedirectionWarning";
 
@@ -11,7 +10,7 @@ import {
 } from "@/src/db/schema";
 import { eq } from "drizzle-orm";
 import z from "zod";
-import { Decoder } from "@valkey/valkey-glide";
+import { Decoder, TimeUnit } from "@valkey/valkey-glide";
 import { getValkey } from "@/src/lib/valkey";
 import { isRateLimited } from "@/src/lib/rate";
 
@@ -115,7 +114,9 @@ async function isTrusted(url: string): Promise<boolean> {
             const entries = await db
                 .select({ url: trustedUrl.url })
                 .from(trustedUrl);
-            valkey.set("cache:trust", JSON.stringify(entries));
+            valkey.set("cache:trust", JSON.stringify(entries), {
+                expiry: { type: TimeUnit.Seconds, count: 300 },
+            });
 
             return entries.some((value) => value.url === baseUrl);
         }
@@ -230,7 +231,7 @@ export default async function Redirection({
 }: {
     params: Promise<{ url: string }>;
 }) {
-    if (await isRateLimited()) {
+    if (await isRateLimited("read")) {
         return (
             <div className="flex flex-1 items-center justify-center text-4xl font-bold">
                 Too Many Requests. Try again later.
@@ -247,17 +248,16 @@ export default async function Redirection({
     try {
         const result = await resolveRedirectUrl(url);
 
-        if (!result.redirectUrl) {
+        if (result.redirectUrl) {
+            if (result.isTrusted) {
+                isTrusted = true;
+            }
+
+            redirectUrl = result.redirectUrl;
+            isLoading = false;
+        } else {
             isNotFound = true;
-            return;
         }
-
-        if (result.isTrusted) {
-            isTrusted = true;
-        }
-
-        redirectUrl = result.redirectUrl;
-        isLoading = false;
     } catch {
         isNotFound = true;
     }

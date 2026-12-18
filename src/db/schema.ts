@@ -33,7 +33,7 @@ export const urlBlacklist = pgTable(
 
 export const links = pgTable("links", {
     id: varchar({ length: 32 }).primaryKey().notNull(),
-    redirectUrl: varchar("redirect_url", { length: 128 }).notNull(),
+    redirectUrl: varchar("redirect_url", { length: 2048 }).notNull(),
 });
 
 export const linkClickCount = pgTable(
@@ -77,7 +77,7 @@ export const urlReport = pgTable(
     "urlReport",
     {
         reportId: serial().primaryKey().notNull(),
-        id: varchar({ length: 32 }).notNull(),
+        id: varchar({ length: 32 }),
         reason: varchar({ length: 50 }).notNull(),
         message: text().notNull(),
         createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),

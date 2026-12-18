@@ -1,0 +1,12 @@
+# Rate-limit 설정
+# 값을 변경한 뒤에는 서버를 재시작해야 적용됩니다.
+
+[rate_limit.write]
+# 단축 URL 생성, 신고, 삭제 요청 한도
+max = 30
+window_seconds = 3600
+
+[rate_limit.read]
+# 리다이렉트, 관리 페이지, 차트 조회 요청 한도
+max = 100
+window_seconds = 60

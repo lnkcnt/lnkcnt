@@ -4,6 +4,21 @@ import { isRateLimited, tooManyRequestsResponse } from "@/src/lib/rate";
 import { ChartsResponse } from "@/src/types";
 import { and, eq, gte, lte } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import * as z from "zod";
+
+/** Year/month query pair validator (year: 1970-9999, month: 1-12). */
+const periodValidator = z.object({
+    year: z
+        .string()
+        .regex(/^\d+$/)
+        .transform(Number)
+        .pipe(z.int().min(1970).max(9999)),
+    month: z
+        .string()
+        .regex(/^\d+$/)
+        .transform(Number)
+        .pipe(z.int().min(1).max(12)),
+});
 
 /**
  * Return daily click aggregates for a link within a date range.
@@ -11,12 +26,12 @@ import { NextRequest, NextResponse } from "next/server";
  * Route: `GET /api/charts`
  * Query parameters:
  * - `id` (required): management id
- * - `startYear` and `startMonth` (required): start period
- * - `endYear` and `endMonth` (optional): end period
+ * - `startYear` and `startMonth` (required): start period, year 1970-9999 and month 1-12
+ * - `endYear` and `endMonth` (optional, used only when both are given): end period, year 1970-9999 and month 1-12
  *
  * Returns:
  * - 200 with `{ data: Array<{ date: string, sum: number }> }`
- * - 400 when required query parameters are missing
+ * - 400 when required query parameters are missing or invalid
  *
  * @param request Incoming Next.js request containing chart query parameters.
  * @returns JSON response with aggregated click data.
@@ -24,7 +39,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(
     request: NextRequest,
 ): Promise<NextResponse<ChartsResponse>> {
-    if (await isRateLimited()) {
+    if (await isRateLimited("read")) {
         return tooManyRequestsResponse();
     }
 
@@ -48,10 +63,24 @@ export async function GET(
     }
 
     if (startYear && startMonth) {
-        // 시작일과 종료일 계산
+        const startPeriod = periodValidator.safeParse({
+            year: startYear,
+            month: startMonth,
+        });
+        if (!startPeriod.success) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Bad Request: invalid startYear or startMonth",
+                },
+                { status: 400 },
+            );
+        }
+
+        // 시작일 계산
         startDate = new Date(
-            Number.parseInt(startYear),
-            Number.parseInt(startMonth) - 1,
+            startPeriod.data.year,
+            startPeriod.data.month - 1,
             1,
         );
     } else {
@@ -67,15 +96,30 @@ export async function GET(
     let endDate: Date;
 
     if (endYear && endMonth) {
+        const endPeriod = periodValidator.safeParse({
+            year: endYear,
+            month: endMonth,
+        });
+        if (!endPeriod.success) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Bad Request: invalid endYear or endMonth",
+                },
+                { status: 400 },
+            );
+        }
+
+        // 해당 월의 마지막 순간 (day 0은 전월 마지막 날을 의미하므로 1-based month를 그대로 사용)
         endDate = new Date(
-            Number.parseInt(endYear),
-            Number.parseInt(endMonth),
-            31,
+            endPeriod.data.year,
+            endPeriod.data.month,
+            0,
             23,
             59,
             59,
             999,
-        ); // 해당 월의 마지막 순간
+        );
     } else {
         const currentDate = new Date();
         endDate = new Date(

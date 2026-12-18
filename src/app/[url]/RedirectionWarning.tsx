@@ -60,13 +60,18 @@ export default function RedirectionWarning({
                 className="flex flex-row items-center justify-center gap-3 max-sm:flex-col max-sm:items-stretch"
             >
                 <Button
+                    type="button"
                     disabled={warningCount > 0}
                     id="main-content"
                     onClick={() => router.push(redirectUrl)}
                 >
                     {warningCount > 0 ? warningCount : "Continue"}
                 </Button>
-                <Button variant="secondary" onClick={() => router.back()}>
+                <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => router.back()}
+                >
                     Go Back
                 </Button>
             </form>

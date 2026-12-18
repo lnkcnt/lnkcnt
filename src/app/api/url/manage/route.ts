@@ -21,7 +21,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(
     request: NextRequest,
 ): Promise<NextResponse<ManageResponse>> {
-    if (await isRateLimited()) {
+    if (await isRateLimited("read")) {
         return tooManyRequestsResponse();
     }
 
