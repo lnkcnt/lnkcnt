@@ -6,7 +6,7 @@
 > This project was created for learning purposes.
 > <br />It is not suitable for use in a real production environment.
 >
-> It has security flaws, so do not deploy it on a public server.
+> It may have security flaws, so do not deploy it on a public server.
 >
 > You are responsible for any deployment and use of this project.
 
@@ -96,7 +96,7 @@ sequenceDiagram
     participant D as PostgreSQL
 
     U->>N: Access short link
-    N->>V: Look up rate-limit counter (rl:count)
+    N->>V: Look up rate-limit counter (rl:read)
     alt Limit exceeded
         N-->>U: Rate limit message
     else Allowed
@@ -198,6 +198,16 @@ If `.env` already exists, do not overwrite it. Enter the following values in `.e
 | `BETTER_AUTH_SECRET`                 | Secret used to sign authentication sessions. You can generate it with `pnpx auth@latest secret`.    |
 | `ADMIN_CREATION_SECRET`              | Password you enter when creating an admin account.                                                  |
 
+### Rate limit settings (`lnkcnt.toml`)
+
+Set the rate limit values in `lnkcnt.toml` in the project root. In the `[rate_limit.write]` and `[rate_limit.read]` sections, enter `max` (allowed count) and `window_seconds` (period in seconds).
+
+- The values in the repository are 30 write requests per 3600 seconds and 100 read requests per 60 seconds.
+- Changes take effect after restarting the server.
+- If the file or a section is missing, the built-in default is used. The defaults are 30 write requests per 3600 seconds and 300 read requests per 60 seconds, so the read default differs from the repository value.
+- If the file cannot be parsed or a value is invalid (not a positive integer, or `max` or `window_seconds` is missing in a section), the whole configuration falls back to the defaults.
+- With Docker, this file is included in the image. To change it without rebuilding the image, mount your file at `/app/lnkcnt.toml` and restart the container.
+
 ### 3. Create the Valkey ACL file
 
 ```bash
@@ -261,24 +271,8 @@ After creating the account, go to `http://localhost:3000/admin` and log in to ac
 
 ### Rate limiting
 
-- The rate limit works as a single counter for the whole server, not per IP. If requests continue for an hour or more without a break and the cumulative count reaches 10, all users' shorten, redirect, management, and report requests are blocked.
+- The rate limit works as a single counter for the whole server, not per IP. Across all users combined, write requests (shorten, report, delete) are limited to 30 per hour, and read requests (redirect, management, chart) to 100 per minute. When the limit is exceeded, all users' requests of the same type are blocked until that time window passes.
     - Reason: To accurately collect users' IP addresses, a reverse proxy would need to be set up, but that increases server costs, so I excluded it.
-
-<!-- ### Cache
-
-- Deleting a link does not clear its Valkey cache (`cache:url`). A deleted link may continue to redirect through the cache.
-- Adding or removing a blocked pattern does not refresh the cache (`cache:blacklist`). Changes may not be reflected in redirect decisions immediately.
-
-### Management page and screens
-
-- The click chart on the management page may not be displayed. The management page passes the short link ID to `/api/charts`, but this API looks up data by the management token.
-- An error may occur while moving to the main screen after deleting a link from the management page.
-- Visiting a short link that does not exist may show a blank screen instead of a 404 page (`src/app/[url]/page.tsx`).
-- Deleting a link that has reports may fail. The foreign key in the reports table is set to `NULL` on delete, but the `id` column is `NOT NULL`.
-
-### Input and storage
-
-- A target URL longer than 128 characters is not saved, and a server error (500) occurs. This is due to the length limit of the `links.redirect_url` column. -->
 
 ## License
 
