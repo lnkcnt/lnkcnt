@@ -67,12 +67,12 @@ async function isBlacklisted(url: string): Promise<URLBanData> {
 export async function POST(
     request: NextRequest,
 ): Promise<NextResponse<ShortenResponse>> {
-    if (await isRateLimited()) {
+    if (await isRateLimited("write")) {
         return tooManyRequestsResponse();
     }
 
     const URLSchema = z.object({
-        url: z.httpUrl(),
+        url: z.httpUrl().max(2048),
     });
 
     let body: URLRequest;
@@ -147,7 +147,11 @@ export async function POST(
         );
     }
 
-    valkey.set(`cache:url:${generatedId}`, validatedFields.data.url);
+    valkey
+        .set(`cache:url:${generatedId}`, validatedFields.data.url)
+        .catch((error) => {
+            console.error("Failed to cache shortened URL", error);
+        });
     return NextResponse.json(
         {
             message: "URL generated successfully.",

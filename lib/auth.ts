@@ -27,13 +27,14 @@ export const auth = betterAuth({
         },
     }),
     plugins: [nextCookies()],
+    // HTTP 회원가입 경로만 차단 (내부 API인 uth.api.signUpEmail은 유지)
+    disabledPaths: ["/sign-up/email"],
     emailAndPassword: {
         enabled: true,
         password: {
             hash: hashPassword,
             verify: verifyPassword,
         },
-        // disableSignUp: true,
     },
     session: {
         expiresIn: 300,

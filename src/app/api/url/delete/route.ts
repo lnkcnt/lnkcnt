@@ -1,8 +1,7 @@
-"use server";
-
 import { db } from "@/src/db";
 import { links, urlManagePage } from "@/src/db/schema";
 import { isRateLimited, tooManyRequestsResponse } from "@/src/lib/rate";
+import { invalidateCache } from "@/src/lib/valkey";
 import { DeleteResponse } from "@/src/types";
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
@@ -25,7 +24,7 @@ import z from "zod";
 export async function POST(
     request: NextRequest,
 ): Promise<NextResponse<DeleteResponse>> {
-    if (await isRateLimited()) {
+    if (await isRateLimited("write")) {
         return tooManyRequestsResponse();
     }
 
@@ -78,6 +77,7 @@ export async function POST(
 
         // 링크 삭제
         await db.delete(links).where(eq(links.id, managePage.id));
+        await invalidateCache(`cache:url:${managePage.id}`);
         return NextResponse.json({
             success: true,
             message: "Successfully deleted",

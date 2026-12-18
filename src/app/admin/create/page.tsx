@@ -1,5 +1,3 @@
-"use server";
-
 import { user } from "@/auth-schema";
 import { auth } from "@/lib/auth";
 import { Button } from "@/src/components/ui/button";
@@ -23,6 +21,8 @@ import ErrorMessage from "./ErrorMessage";
  * @param formData - The submitted form data from the account creation form.
  */
 export async function createAdminAccount(formData: FormData): Promise<void> {
+    "use server";
+
     const isE2ETest =
         process.env.NODE_ENV === "development"
             ? formData.get("e2eTest") === "1"

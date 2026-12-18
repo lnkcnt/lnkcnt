@@ -51,21 +51,30 @@ vi.mock("@/src/lib/rate", () => ({
         ),
 }));
 
-vi.mock("@/src/db", () => ({
-    db: {
-        select: vi.fn(() => ({
-            from: vi.fn(async () => routeState.blacklistRows),
-        })),
-        insert: vi.fn((table: { [key: string]: unknown }) => ({
-            values: vi.fn(async (values: unknown) => {
-                routeState.insertRecords.push({
-                    tableName: String(table?.name ?? "unknown"),
-                    values,
-                });
-            }),
-        })),
-    },
-}));
+vi.mock("@/src/db", () => {
+    const insert = vi.fn((table: { [key: string]: unknown }) => ({
+        values: vi.fn(async (values: unknown) => {
+            routeState.insertRecords.push({
+                tableName: String(table?.name ?? "unknown"),
+                values,
+            });
+        }),
+    }));
+
+    return {
+        db: {
+            select: vi.fn(() => ({
+                from: vi.fn(async () => routeState.blacklistRows),
+            })),
+            insert,
+            // 트랜잭션 콜백에 동일한 insert 기록 mock을 가진 tx를 전달
+            transaction: vi.fn(
+                async (callback: (tx: { insert: typeof insert }) => unknown) =>
+                    callback({ insert }),
+            ),
+        },
+    };
+});
 
 import { POST } from "@/src/app/api/url/shorten/route";
 import { NextResponse } from "next/server";

@@ -29,6 +29,13 @@
             "when": 1793373333494,
             "tag": "0003_parallel_raza",
             "breakpoints": true
+        },
+        {
+            "idx": 4,
+            "version": "7",
+            "when": 1797557131097,
+            "tag": "0004_typical_fenris",
+            "breakpoints": true
         }
     ]
 }
