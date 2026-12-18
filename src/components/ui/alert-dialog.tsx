@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { cn } from "cn"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
-import { cn } from "@/src/lib/utils"
 import { Button } from "@/src/components/ui/button"
 
 function AlertDialog({

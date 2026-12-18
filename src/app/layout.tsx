@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Footer from "./components/Footer";
 import NavBar from "./components/NavBar";
-import { ThemeProvider } from "../components/ui/theme-provider";
+import { ThemeProvider } from "../components/theme-provider";
 
 export const metadata: Metadata = {
     title: "LnkCnt",
