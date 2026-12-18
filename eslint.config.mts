@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
         "next-env.d.ts",
         "src/components/**",
         "drizzle/*.ts",
+        ".claude/worktrees/**",
     ]),
     {
         name: "Default lint rules",
