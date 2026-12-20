@@ -31,22 +31,22 @@
         "test:e2e": "playwright test"
     },
     "dependencies": {
-        "@better-auth/drizzle-adapter": "^1.7.30",
+        "@better-auth/drizzle-adapter": "^1.7.31",
         "@node-rs/argon2": "^2.2.2",
         "@teispace/next-themes": "^3.1.1",
         "@valkey/valkey-glide": "^2.7.0",
-        "better-auth": "^1.7.30",
+        "better-auth": "^1.7.31",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
         "dotenv": "^18.0.10",
         "drizzle-orm": "^0.45.4",
         "ky": "^2.3.0",
-        "lucide-react": "^1.93.0",
+        "lucide-react": "^1.94.0",
         "nanoid": "^6.0.2",
-        "next": "^16.5.2",
+        "next": "^16.5.3",
         "next-themes": "^0.4.6",
         "pg": "^8.23.1",
-        "radix-ui": "^1.9.0",
+        "radix-ui": "^1.9.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "recharts": "^3.11.3",
@@ -56,7 +56,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
-        "@playwright/test": "^1.66.0",
+        "@playwright/test": "^1.66.1",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/node": "^26.6.12",
         "@types/pg": "^8.23.1",
@@ -65,7 +65,7 @@
         "babel-plugin-react-compiler": "^1.0.0",
         "drizzle-kit": "^0.31.11",
         "eslint": "^9.39.5",
-        "eslint-config-next": "^16.5.2",
+        "eslint-config-next": "^16.5.3",
         "eslint-config-prettier": "^10.2.0",
         "prettier": "^3.10.3",
         "prettier-plugin-tailwindcss": "^0.8.1",
@@ -97,7 +97,7 @@
     "devEngines": {
         "runtime": {
             "name": "node",
-            "version": "^26.15.0",
+            "version": "^26.15.1",
             "onFail": "download"
         },
         "packageManager": {
