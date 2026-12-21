@@ -29,7 +29,7 @@ async function isBlacklisted(url: string): Promise<boolean> {
     const valkeyResponse = await valkey.get(`cache:blacklist`, {
         decoder: Decoder.String,
     });
-    let existsInValkey = false;
+    let existsInValkey: boolean;
     let urlObj: URL;
     try {
         urlObj = new URL(url);
