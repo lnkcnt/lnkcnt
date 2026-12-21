@@ -11,5 +11,8 @@ export default defineConfig({
     },
     test: {
         include: ["./test/unit/**"],
+        coverage: {
+            provider: "v8",
+        },
     },
 });

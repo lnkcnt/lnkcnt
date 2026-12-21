@@ -9,3 +9,4 @@ overrides:
   eslint-plugin-react>eslint:peer: ^10
   eslint-plugin-jsx-a11y>eslint:peer: ^10
   eslint-plugin-import>eslint:peer: ^10
+  drizzle-kit>@esbuild-kit/esm-loader: "-"

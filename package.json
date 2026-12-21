@@ -28,7 +28,8 @@
         "fmt": "prettier . --write",
         "test": "vitest --run && playwright test",
         "test:unit": "vitest",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "coverage": "vitest run --coverage"
     },
     "dependencies": {
         "@better-auth/drizzle-adapter": "^1.7.31",
@@ -62,6 +63,7 @@
         "@types/pg": "^8.23.1",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
+        "@vitest/coverage-v8": "^5.1.2",
         "babel-plugin-react-compiler": "^1.0.0",
         "drizzle-kit": "^0.31.11",
         "eslint": "^10.17.0",
