@@ -91,7 +91,7 @@
         "runtime": {
             "name": "node",
             "version": "^26",
-            "onFail": "warn"
+            "onFail": "download"
         }
     },
     "devEngines": {
