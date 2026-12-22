@@ -29,7 +29,7 @@ const CONFIG_FILE_NAME = "lnkcnt.toml";
 const DEFAULT_CONFIG: LnkcntConfig = {
     rate_limit: {
         write: { max: 30, window_seconds: 3600 },
-        read: { max: 300, window_seconds: 60 },
+        read: { max: 100, window_seconds: 60 },
     },
 };
 

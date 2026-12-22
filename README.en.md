@@ -16,7 +16,7 @@
 >
 > Although some corrections have been made, there may still be some unnatural sentences.
 
-A URL shortener that lets you shorten URLs without signing up and counts clicks for each short link.
+A URL shortener that lets you shorten URLs without signing up and counts clicks for each short link.\
 Built with Next.js, PostgreSQL, and Valkey.
 
 ## Key features
@@ -29,7 +29,7 @@ Built with Next.js, PostgreSQL, and Valkey.
 
 ### Unsupported features
 
-- Visitor analytics (referral sources, locations, etc.). Only click counts are collected.
+- Visitor analytics (referral sources, locations, etc.).
     - Reason: I wanted to minimize the collection of personal information.
 - Per-user link ownership and management
     - Reason: I wanted to minimize the collection of personal information.
@@ -200,13 +200,15 @@ If `.env` already exists, do not overwrite it. Enter the following values in `.e
 
 ### Rate limit settings (`lnkcnt.toml`)
 
-Set the rate limit values in `lnkcnt.toml` in the project root. In the `[rate_limit.write]` and `[rate_limit.read]` sections, enter `max` (allowed count) and `window_seconds` (period in seconds).
+You can set the rate limit values in `lnkcnt.toml` in the project root.
+In the `[rate_limit.write]` and `[rate_limit.read]` sections, enter `max` (allowed count) and `window_seconds` (period in seconds).
 
-- The values in the repository are 30 write requests per 3600 seconds and 100 read requests per 60 seconds.
 - Changes take effect after restarting the server.
-- If the file or a section is missing, the built-in default is used. The defaults are 30 write requests per 3600 seconds and 300 read requests per 60 seconds, so the read default differs from the repository value.
-- If the file cannot be parsed or a value is invalid (not a positive integer, or `max` or `window_seconds` is missing in a section), the whole configuration falls back to the defaults.
-- With Docker, this file is included in the image. To change it without rebuilding the image, mount your file at `/app/lnkcnt.toml` and restart the container.
+- If the file or a section is missing, the default values are used.
+  The defaults are 30 write requests per hour and 100 read requests per minute.
+- If the file cannot be parsed or a value is invalid, the whole configuration falls back to the defaults.
+- With Docker, this file is included in the image.
+  To change it without rebuilding the image, mount your file at `/app/lnkcnt.toml` and restart the container.
 
 ### 3. Create the Valkey ACL file
 
@@ -245,13 +247,13 @@ The required tables are created.
 pnpm dev
 ```
 
-After it runs, open `http://localhost:3000` in your browser to see the page.
+After it runs, open [`http://localhost:3000`](http://localhost:3000) in your browser to see the page.
 
 ### 8. Create an admin account
 
-Enter your email, password, and the `ADMIN_CREATION_SECRET` value at `http://localhost:3000/admin/create`.
+Enter your email, password, and the `ADMIN_CREATION_SECRET` value at [`http://localhost:3000/admin/create`](http://localhost:3000/admin/create).
 
-After creating the account, go to `http://localhost:3000/admin` and log in to access the admin page.
+After creating the account, go to [`http://localhost:3000/admin`](http://localhost:3000/admin) and log in to access the admin page.
 
 ## Scripts and tests
 
@@ -271,7 +273,8 @@ After creating the account, go to `http://localhost:3000/admin` and log in to ac
 
 ### Rate limiting
 
-- The rate limit works as a single counter for the whole server, not per IP. Across all users combined, write requests (shorten, report, delete) are limited to 30 per hour, and read requests (redirect, management, chart) to 100 per minute. When the limit is exceeded, all users' requests of the same type are blocked until that time window passes.
+- The rate limit works as a single counter for the whole server, not per IP.\
+  When the limit is exceeded, all users' requests of the same type are blocked.
     - Reason: To accurately collect users' IP addresses, a reverse proxy would need to be set up, but that increases server costs, so I excluded it.
 
 ## License
