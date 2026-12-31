@@ -14,7 +14,7 @@ export type RateLimitRule = {
 };
 
 /**
- * Parsed server configuration loaded from `lnkcnt.toml`.
+ * Parsed server configuration loaded from `config.toml`.
  */
 export type LnkcntConfig = {
     rate_limit: {
@@ -23,7 +23,7 @@ export type LnkcntConfig = {
     };
 };
 
-const CONFIG_FILE_NAME = "lnkcnt.toml";
+const CONFIG_FILE_NAME = "config.toml";
 
 /** Defaults used when the file, an entry, or a value is missing or invalid. */
 const DEFAULT_CONFIG: LnkcntConfig = {
@@ -93,7 +93,7 @@ export function loadConfig(filePath: string): LnkcntConfig {
 let cachedConfig: LnkcntConfig | undefined;
 
 /**
- * Return the server config loaded from `lnkcnt.toml` in the working directory.
+ * Return the server config loaded from `config.toml` in the working directory.
  * The file is read once and cached for the lifetime of the process.
  * @returns Cached config object.
  */

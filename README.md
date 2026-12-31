@@ -192,9 +192,9 @@ cp .env.example .env
 | `BETTER_AUTH_SECRET`                 | 인증 세션 서명에 사용하는 시크릿입니다. `pnpx auth@latest secret`으로 생성할 수 있습니다.  |
 | `ADMIN_CREATION_SECRET`              | 관리자 계정을 만들 때 입력하는 비밀번호입니다.                                             |
 
-### 요청 제한 설정 (`lnkcnt.toml`)
+### 요청 제한 설정 (`config.toml`)
 
-프로젝트 루트의 `lnkcnt.toml`에서 요청 제한 값을 설정할 수 있습니다.
+프로젝트 루트의 `config.toml`에서 요청 제한 값을 설정할 수 있습니다.
 `[rate_limit.write]`와 `[rate_limit.read]` 섹션에 각각 `max`(허용 횟수)와 `window_seconds`(기간, 초)를 입력합니다.
 
 - 변경 사항은 서버를 재시작한 후 적용됩니다.
@@ -202,7 +202,7 @@ cp .env.example .env
   기본값은 쓰기 요청 1시간당 30회, 읽기 요청 분당 100회입니다.
 - 파일을 파싱할 수 없거나 값이 올바르지 않으면 전체 설정이 기본값으로 돌아갑니다.
 - Docker를 사용하면 이 파일이 이미지에 포함됩니다.
-  이미지를 다시 빌드하지 않고 바꾸려면 직접 만든 파일을 `/app/lnkcnt.toml`에 마운트한 뒤 컨테이너를 재시작하세요.
+  이미지를 다시 빌드하지 않고 바꾸려면 직접 만든 파일을 `/app/config.toml`에 마운트한 뒤 컨테이너를 재시작하세요.
 
 ### 3. Valkey ACL 파일 작성
 

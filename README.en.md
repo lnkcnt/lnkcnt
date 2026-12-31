@@ -198,9 +198,9 @@ If `.env` already exists, do not overwrite it. Enter the following values in `.e
 | `BETTER_AUTH_SECRET`                 | Secret used to sign authentication sessions. You can generate it with `pnpx auth@latest secret`.    |
 | `ADMIN_CREATION_SECRET`              | Password you enter when creating an admin account.                                                  |
 
-### Rate limit settings (`lnkcnt.toml`)
+### Rate limit settings (`config.toml`)
 
-You can set the rate limit values in `lnkcnt.toml` in the project root.
+You can set the rate limit values in `config.toml` in the project root.
 In the `[rate_limit.write]` and `[rate_limit.read]` sections, enter `max` (allowed count) and `window_seconds` (period in seconds).
 
 - Changes take effect after restarting the server.
@@ -208,7 +208,7 @@ In the `[rate_limit.write]` and `[rate_limit.read]` sections, enter `max` (allow
   The defaults are 30 write requests per hour and 100 read requests per minute.
 - If the file cannot be parsed or a value is invalid, the whole configuration falls back to the defaults.
 - With Docker, this file is included in the image.
-  To change it without rebuilding the image, mount your file at `/app/lnkcnt.toml` and restart the container.
+  To change it without rebuilding the image, mount your file at `/app/config.toml` and restart the container.
 
 ### 3. Create the Valkey ACL file
 
